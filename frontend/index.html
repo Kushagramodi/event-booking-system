@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Event Booking</title>
+  <style>
+    .seat {
+      width: 40px;
+      height: 40px;
+      margin: 5px;
+      display: inline-block;
+      text-align: center;
+      line-height: 40px;
+      cursor: pointer;
+      border-radius: 5px;
+      color: white;
+    }
+    .available { background: green; }
+    .booked { background: red; }
+  </style>
+</head>
+<body>
+
+<h2>🎟️ Seat Booking System</h2>
+<div id="seats"></div>
+
+<script>
+async function loadSeats() {
+  const res = await fetch("http://localhost:5000/seats");
+  const data = await res.json();
+
+  const container = document.getElementById("seats");
+  container.innerHTML = "";
+
+  data.forEach((status, index) => {
+    const seat = document.createElement("div");
+    seat.className = "seat " + status;
+    seat.innerText = index;
+
+    seat.onclick = async () => {
+      if (status === "booked") {
+        alert("Already booked");
+        return;
+      }
+
+      const res = await fetch("http://localhost:5000/book", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ seatIndex: index })
+      });
+
+      const result = await res.json();
+      if (result.success) {
+        alert("Booked!");
+        loadSeats();
+      } else {
+        alert(result.message);
+      }
+    };
+
+    container.appendChild(seat);
+  });
+}
+
+loadSeats();
+</script>
+
+</body>
+</html>
